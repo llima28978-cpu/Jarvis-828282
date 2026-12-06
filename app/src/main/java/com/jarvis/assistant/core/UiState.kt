@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 enum class Mode { OFF, IDLE, LISTENING, THINKING, SPEAKING }
-enum class Panel { NONE, SETTINGS, MEMORY, REMINDERS, NOTIFICATIONS, WEATHER, DIAGNOSTICS }
+enum class Panel { NONE, SETTINGS, MEMORY, REMINDERS, NOTIFICATIONS, WEATHER, DIAGNOSTICS, HISTORY }
 
 data class WeatherInfo(val place: String, val lat: Double, val lon: Double, val summary: String)
 

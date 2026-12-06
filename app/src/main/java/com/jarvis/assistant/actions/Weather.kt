@@ -37,11 +37,12 @@ class Weather {
         else -> "tempo instável"
     }
 
-    suspend fun show(city: String): String = try {
+    /** Consulta o clima sem mexer na tela. Devolve os dados do mapa (ou null) e o texto para falar. */
+    suspend fun load(city: String): Pair<WeatherInfo?, String> = try {
         withContext(Dispatchers.IO) {
             val q = URLEncoder.encode(city.trim(), "UTF-8")
             val places = get("https://geocoding-api.open-meteo.com/v1/search?name=$q&count=1&language=pt").optJSONArray("results")
-            val place = places?.optJSONObject(0) ?: return@withContext "FALHA: não encontrei a cidade $city."
+            val place = places?.optJSONObject(0) ?: return@withContext null to "FALHA: não encontrei a cidade $city."
             val lat = place.getDouble("latitude")
             val lon = place.getDouble("longitude")
             val name = listOf(place.optString("name"), place.optString("admin1")).filter { it.isNotBlank() }.joinToString(", ")
@@ -56,11 +57,18 @@ class Weather {
                 "${day.getJSONArray("temperature_2m_max").getDouble(0).toInt()}, mínima de " +
                 "${day.getJSONArray("temperature_2m_min").getDouble(0).toInt()}, chance de chuva " +
                 "${day.getJSONArray("precipitation_probability_max").optInt(0)} por cento."
-            UiState.weather = WeatherInfo(name, lat, lon, text)
-            UiState.panel = Panel.WEATHER
-            text
+            WeatherInfo(name, lat, lon, text) to text
         }
     } catch (e: Exception) {
-        "FALHA: não consegui consultar o clima. Confira a internet."
+        null to "FALHA: não consegui consultar o clima. Confira a internet."
+    }
+
+    suspend fun show(city: String): String {
+        val (info, text) = load(city)
+        if (info != null) {
+            UiState.weather = info
+            UiState.panel = Panel.WEATHER
+        }
+        return text
     }
 }

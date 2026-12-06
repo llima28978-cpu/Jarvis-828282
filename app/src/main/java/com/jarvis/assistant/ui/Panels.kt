@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.sp
 import com.jarvis.assistant.actions.Reminders
+import com.jarvis.assistant.data.ActionLog
 import com.jarvis.assistant.core.*
 import com.jarvis.assistant.services.NotificationService
 import com.jarvis.assistant.services.ScreenService
@@ -63,6 +64,11 @@ fun SidePanel(controller: JarvisController, onRequestPermissions: () -> Unit, mo
                     Text((if (ok) "✓ " else "✗ ") + name, color = if (ok) Cyan else Color(0xFFFFB74D), fontSize = 13.sp)
                 }
                 Access("Abrir ajustes para ativar") { UiState.panel = Panel.SETTINGS }
+            }
+            Panel.HISTORY -> {
+                Title("HISTÓRICO")
+                Line(ActionLog(context).describe())
+                OutlinedButton(onClick = { ActionLog(context).clear(); UiState.panel = Panel.NONE }) { Text("Apagar histórico") }
             }
             Panel.NONE -> {}
         }

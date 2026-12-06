@@ -9,6 +9,8 @@ object Tools {
 
     private fun s(name: String, desc: String, required: Boolean = true) = P(name, "string", desc, required)
     private fun i(name: String, desc: String, required: Boolean = true) = P(name, "integer", desc, required)
+    private fun n(name: String, desc: String, required: Boolean = true) = P(name, "number", desc, required)
+    private fun b(name: String, desc: String, required: Boolean = true) = P(name, "boolean", desc, required)
     private fun e(name: String, vararg options: String) = P(name, "string", name, true, options.toList())
 
     private fun tool(name: String, desc: String, vararg params: P): JSONObject {
@@ -59,6 +61,18 @@ object Tools {
         tool("esquecer", "Apaga um item da memória.", s("chave", "Assunto")),
         tool("mostrar_painel", "Mostra ou fecha um painel na tela do Jarvis.",
             e("tipo", "ajustes", "memoria", "lembretes", "notificacoes", "fechar")),
+        tool("buscar_na_web", "Pesquisa na internet informações atuais: notícias, cotações, placares, fatos recentes, qualquer assunto.", s("consulta", "O que pesquisar")),
+        tool("ler_pagina", "Lê o texto de uma página da web pública para responder ou resumir.", s("url", "Endereço https://")),
+        tool("info_celular", "Informa bateria, conexão, hora e data do aparelho.", e("item", "bateria", "rede", "hora", "tudo")),
+        tool("abrir_camera", "Abre o app da câmera.", b("selfie", "true para a câmera frontal", false)),
+        tool("lista_adicionar", "Adiciona um item a uma lista (compras, tarefas etc).", s("lista", "Nome da lista"), s("item", "Item")),
+        tool("lista_ver", "Lê os itens de uma lista.", s("lista", "Nome da lista")),
+        tool("lista_remover", "Remove um item de uma lista.", s("lista", "Nome da lista"), s("item", "Item")),
+        tool("gasto_registrar", "Registra um gasto em reais.", n("valor", "Valor em reais"), s("descricao", "Com o que foi")),
+        tool("gastos_resumo", "Resume os gastos registrados.", e("periodo", "hoje", "semana", "mes")),
+        tool("historico", "Mostra a lista das ações que o Jarvis executou."),
+        tool("configurar", "Muda um ajuste do Jarvis.", e("opcao", "conversa_continua", "voz_natural", "trava_biometrica", "modo_convidado", "personalidade"),
+            s("valor", "ligado, desligado; ou, para personalidade: padrao, formal, descontraido, curto")),
         tool("clima", "Mostra e informa o clima atual e a previsão de hoje de uma cidade, com mapa de vento na tela.", s("cidade", "Nome da cidade")),
         tool("diagnostico", "Verifica quais permissões e recursos do Jarvis estão ativados e mostra a tela de diagnóstico."),
         tool("trocar_voz", "Troca para a próxima voz em português instalada."),

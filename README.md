@@ -2,16 +2,20 @@
 
 Assistente por voz nativo (Kotlin + Jetpack Compose), Android 8.0 ou superior.
 
-## 1. Compilar e instalar pelo celular (GitHub Actions)
+## 1. Compilar usando só o celular (GitHub Actions)
 
-1. Abra a aba **Actions**, entre em "Compilar JARVIS" e espere o sinal verde.
-2. Na execução concluída, baixe **jarvis-apk** em *Artifacts*, extraia e toque no `app-debug.apk`.
-3. Autorize "instalar apps desconhecidos".
+1. No navegador, entre em github.com e crie um repositório **privado** (por exemplo `jarvis`), marcando "Add a README".
+2. **Add file > Upload files**: envie `jarvis-android.zip` sem extrair. Toque em **Commit changes**.
+3. **Add file > Create new file**: no nome, digite `.github/workflows/build.yml`. Cole o conteúdo do arquivo `build.yml` que acompanha o zip. **Commit changes**.
+4. Abra a aba **Actions**, entre em "Compilar JARVIS" e espere o sinal verde (alguns minutos).
+5. Na execução concluída, baixe **jarvis-apk** em *Artifacts*. É um zip: extraia e toque no `app-debug.apk`.
+6. Autorize "instalar apps desconhecidos" para o navegador ou gerenciador de arquivos.
 
 Se aparecer um X vermelho, abra o passo "Compilar", copie as linhas com `e:` ou `error` e envie para correção.
 
-A chave de assinatura é gerada na compilação e guardada no cache do GitHub. O cache expira após alguns dias
-sem uso; se o Android recusar a atualização, desinstale o app antigo antes (a memória e a chave da API se perdem).
+Para atualizar: envie o novo zip por cima do antigo. A compilação roda sozinha e o APK novo instala sobre o anterior.
+
+Alternativa no computador: abra a pasta no Android Studio e use Run.
 
 ## 2. Configurar a API de IA (Gemini)
 

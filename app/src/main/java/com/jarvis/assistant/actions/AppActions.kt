@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.AlarmClock
+import android.provider.MediaStore
 import android.provider.Settings
 import com.jarvis.assistant.JarvisApp
 import com.jarvis.assistant.MainActivity
@@ -14,7 +15,7 @@ import kotlinx.coroutines.delay
 class AppActions(private val context: Context) {
 
     /** O Android bloqueia, sem avisar, a abertura de telas em segundo plano sem a permissão de sobreposição. */
-    private fun launch(intent: Intent, success: String): String {
+    fun launch(intent: Intent, success: String): String {
         if (!JarvisApp.visible && !Settings.canDrawOverlays(context)) {
             return "FALHA: com o Jarvis em segundo plano, é preciso ativar a permissão Sobrepor a outros apps."
         }
@@ -24,6 +25,15 @@ class AppActions(private val context: Context) {
         } catch (e: Exception) {
             "FALHA: nenhum aplicativo conseguiu executar essa ação."
         }
+    }
+
+    fun camera(selfie: Boolean): String {
+        val intent = Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+        if (selfie) {
+            intent.putExtra("android.intent.extras.CAMERA_FACING", 1)
+            intent.putExtra("android.intent.extra.USE_FRONT_CAMERA", true)
+        }
+        return launch(intent, if (selfie) "Abrindo a câmera frontal." else "Abrindo a câmera.")
     }
 
     fun bringToFront(): String =
