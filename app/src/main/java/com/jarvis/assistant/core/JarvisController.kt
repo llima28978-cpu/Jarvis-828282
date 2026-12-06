@@ -19,7 +19,7 @@ class JarvisController(context: Context) {
     val prefs = Prefs(app)
     val memory = MemoryStore(app)
     private val speaker = Speaker(app, prefs)
-    private val tools = ToolExecutor(app, memory, prefs, ::confirm, ::changeVoice) { AuthGate.check() }
+    private val tools = ToolExecutor(app, memory, prefs, ::confirm, ::changeVoice)
     private val agent = Agent(prefs, memory, tools)
     private val speech = SpeechEngine(app, ::onHeard, ::onPartial) { UiState.status = it }
 

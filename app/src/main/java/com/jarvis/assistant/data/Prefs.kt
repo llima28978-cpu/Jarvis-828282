@@ -42,16 +42,6 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("continuous", false)
         set(v) = sp.edit().putBoolean("continuous", v).apply()
 
-    /** Exige digital, rosto ou PIN antes de ações sensíveis. */
-    var lock: Boolean
-        get() = sp.getBoolean("lock", false)
-        set(v) = sp.edit().putBoolean("lock", v).apply()
-
-    /** No modo convidado, as ações que mexem em dados pessoais ficam bloqueadas. */
-    var guest: Boolean
-        get() = sp.getBoolean("guest", false)
-        set(v) = sp.edit().putBoolean("guest", v).apply()
-
     var vaultUri: String
         get() = sp.getString("vault", "") ?: ""
         set(v) = sp.edit().putString("vault", v).apply()

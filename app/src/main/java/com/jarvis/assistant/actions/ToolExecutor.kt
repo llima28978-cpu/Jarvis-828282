@@ -20,7 +20,6 @@ class ToolExecutor(
     private val prefs: Prefs,
     private val confirm: suspend (String) -> Boolean,
     private val changeVoice: () -> String,
-    private val needAuth: suspend () -> Boolean,
 ) {
     private val apps = AppActions(context)
     private val device = DeviceActions(context)
@@ -43,26 +42,14 @@ class ToolExecutor(
     var untrusted = false
 
     private val cancelled = "CANCELADO pelo usuário. Nada foi feito."
-    private val noAuth = "CANCELADO: a autenticação não foi concluída. O JARVIS precisa estar aberto na tela."
-
-    /** No modo convidado, nada que mexa em dados pessoais ou envie algo em seu nome. */
-    private val guestBlocked = setOf(
-        "ligar", "atender_chamada", "encerrar_chamada", "whatsapp_enviar", "ler_notificacoes", "responder_notificacao",
-        "ler_tela", "tocar_na_tela", "digitar", "buscar_contato", "lembrar", "esquecer", "lista_ver", "gastos_resumo",
-        "historico", "agenda_consultar", "agenda_criar", "nota_anotar", "nota_criar", "nota_buscar", "olhar_camera",
-        "resumo_do_dia", "listar_lembretes",
-    )
 
     private suspend fun guard(always: Boolean, description: String, action: suspend () -> String): String {
         if ((always || untrusted) && !confirm(description)) return cancelled
-        if (always && prefs.lock && !needAuth()) return noAuth
         return action()
     }
 
-    private suspend fun locked(): Boolean = prefs.lock && !needAuth()
-
     suspend fun run(name: String, a: JSONObject): String {
-        val result = if (prefs.guest && name in guestBlocked) "FALHA: o modo convidado está ativo." else dispatch(name, a)
+        val result = dispatch(name, a)
         if (name != "historico" && name != "mostrar_painel") log.add(name, a, result)
         return result
     }
@@ -84,12 +71,6 @@ class ToolExecutor(
         return when (option) {
             "conversa_continua" -> { prefs.continuous = on; if (on) "Modo conversa ligado. Diga obrigado para encerrar." else "Modo conversa desligado." }
             "voz_natural" -> { prefs.naturalVoice = on; if (on) "Voz natural ligada." else "Voz natural desligada." }
-            "trava_biometrica" ->
-                if (on) { if (!needAuth()) noAuth else { prefs.lock = true; "Trava ligada. Ligações, mensagens e leituras pedirão seu desbloqueio." } }
-                else if (!needAuth()) noAuth else { prefs.lock = false; "Trava desligada." }
-            "modo_convidado" ->
-                if (on) { prefs.guest = true; "Modo convidado ligado." }
-                else if (!needAuth()) noAuth else { prefs.guest = false; "Modo convidado desligado." }
             else -> "FALHA: ajuste desconhecido."
         }
     }
@@ -160,7 +141,7 @@ class ToolExecutor(
                 guard(true, "Enviar no WhatsApp para ${c.name}, ${c.number}: $message.") { apps.whatsApp(c.number, message) }
             } ?: r.problem
         }
-        "ler_notificacoes" -> if (locked()) noAuth else { untrusted = true; NotificationService.read(a.optString("app")) }
+        "ler_notificacoes" -> { untrusted = true; NotificationService.read(a.optString("app")) }
         "responder_notificacao" -> {
             val id = a.getInt("id")
             val message = a.getString("mensagem")
@@ -168,7 +149,7 @@ class ToolExecutor(
             if (title == null) "FALHA: essa notificação não permite resposta ou já sumiu."
             else guard(true, "Responder para $title: $message.") { NotificationService.reply(id, message) }
         }
-        "ler_tela" -> if (locked()) noAuth else { untrusted = true; ScreenService.use { it.describe() } }
+        "ler_tela" -> { untrusted = true; ScreenService.use { it.describe() } }
         "tocar_na_tela" -> a.getString("texto").let { t -> guard(true, "Tocar em $t?") { ScreenService.use { it.tap(t) } } }
         "digitar" -> a.getString("texto").let { t -> guard(true, "Digitar: $t.") { ScreenService.use { it.type(t) } } }
         "navegar" -> ScreenService.use { it.navigate(a.getString("acao")) }

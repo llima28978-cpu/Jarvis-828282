@@ -82,8 +82,7 @@ Voz: o Android não informa se uma voz é masculina. Diga "trocar voz" até acha
 - **Câmera:** "o que está escrito nisto?" tira uma foto e o Gemini responde. O app precisa estar aberto na tela.
 - **Listas e gastos:** "adiciona leite na lista de compras", "gastei 30 no mercado", "quanto gastei esta semana?".
 - **Rotinas:** "lembre: rotina dormir é silenciar, criar alarme às 6 e apagar a lanterna". Depois, "rotina dormir".
-- **Segurança:** "ligar a trava biométrica" exige digital, rosto ou PIN antes de ligar, enviar, responder e ler notificações.
-  "Ligar modo convidado" bloqueia ações pessoais; para desligar é preciso se identificar. Ambos só funcionam com o app aberto na tela.
+- **Segurança:** ligar, enviar, responder, tocar e digitar sempre pedem "confirmar" por voz.
 - **Histórico:** "abrir histórico" mostra o que ele executou.
 - **Modo conversa:** fica ouvindo por 2 minutos depois de cada resposta; diga "obrigado" para encerrar.
 - **Atualização:** "verificar atualização" compara com a última compilação do GitHub.

@@ -71,7 +71,7 @@ object Tools {
         tool("gasto_registrar", "Registra um gasto em reais.", n("valor", "Valor em reais"), s("descricao", "Com o que foi")),
         tool("gastos_resumo", "Resume os gastos registrados.", e("periodo", "hoje", "semana", "mes")),
         tool("historico", "Mostra a lista das ações que o Jarvis executou."),
-        tool("configurar", "Muda um ajuste do Jarvis.", e("opcao", "conversa_continua", "voz_natural", "trava_biometrica", "modo_convidado", "personalidade"),
+        tool("configurar", "Muda um ajuste do Jarvis.", e("opcao", "conversa_continua", "voz_natural", "personalidade"),
             s("valor", "ligado, desligado; ou, para personalidade: padrao, formal, descontraido, curto")),
         tool("agenda_consultar", "Lista os compromissos do calendário dos próximos dias.", i("dias", "Quantos dias à frente, de 1 a 30", false)),
         tool("agenda_criar", "Abre o calendário com um compromisso preenchido (o usuário toca em salvar).", s("titulo", "Título"),
