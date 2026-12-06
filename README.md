@@ -71,6 +71,24 @@ Instale também: app **Google** (reconhecimento de voz) e **Serviços de fala do
 
 Voz: o Android não informa se uma voz é masculina. Diga "trocar voz" até achar a preferida.
 
+## 4b. O que mais ele faz
+
+- **Web:** "pesquise o placar do jogo de hoje", "leia esta página: https://..." (só páginas públicas; endereços da rede local são bloqueados).
+- **Celular:** bateria, Wi-Fi, hora e data, sem usar a IA.
+- **Agenda:** "o que tenho amanhã?" e "marca dentista sexta às 15h" (abre a agenda preenchida; você toca em salvar).
+- **Música:** "pausa", "próxima", "toca Djavan". O controle exige o acesso a notificações ativado.
+- **Resumo do dia:** "bom dia, Jarvis". Guarde sua cidade: "lembre que minha cidade é Fortaleza".
+- **Obsidian:** escolha a pasta do cofre nos ajustes. "Anota que preciso trocar o filtro", "cria uma nota chamada Ideias", "o que anotei sobre o app?". Só acrescenta ou cria, nunca sobrescreve.
+- **Câmera:** "o que está escrito nisto?" tira uma foto e o Gemini responde. O app precisa estar aberto na tela.
+- **Listas e gastos:** "adiciona leite na lista de compras", "gastei 30 no mercado", "quanto gastei esta semana?".
+- **Rotinas:** "lembre: rotina dormir é silenciar, criar alarme às 6 e apagar a lanterna". Depois, "rotina dormir".
+- **Segurança:** "ligar a trava biométrica" exige digital, rosto ou PIN antes de ligar, enviar, responder e ler notificações.
+  "Ligar modo convidado" bloqueia ações pessoais; para desligar é preciso se identificar. Ambos só funcionam com o app aberto na tela.
+- **Histórico:** "abrir histórico" mostra o que ele executou.
+- **Modo conversa:** fica ouvindo por 2 minutos depois de cada resposta; diga "obrigado" para encerrar.
+- **Atualização:** "verificar atualização" compara com a última compilação do GitHub.
+- **Ajustes por voz:** "personalidade formal / descontraída / curta".
+
 ## 5. Limites reais
 
 - **Segundo plano:** a escuta usa o SpeechRecognizer num serviço em primeiro plano. Alguns fabricantes
