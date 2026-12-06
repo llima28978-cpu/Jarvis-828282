@@ -1,1 +1,90 @@
-# Jarvis-828282
+# JARVIS para Android
+
+Assistente por voz nativo (Kotlin + Jetpack Compose), Android 8.0 ou superior.
+
+## 1. Compilar e instalar pelo celular (GitHub Actions)
+
+1. Abra a aba **Actions**, entre em "Compilar JARVIS" e espere o sinal verde.
+2. Na execução concluída, baixe **jarvis-apk** em *Artifacts*, extraia e toque no `app-debug.apk`.
+3. Autorize "instalar apps desconhecidos".
+
+Se aparecer um X vermelho, abra o passo "Compilar", copie as linhas com `e:` ou `error` e envie para correção.
+
+A chave de assinatura é gerada na compilação e guardada no cache do GitHub. O cache expira após alguns dias
+sem uso; se o Android recusar a atualização, desinstale o app antigo antes (a memória e a chave da API se perdem).
+
+## 2. Configurar a API de IA
+
+1. Crie uma chave em https://platform.claude.com (a API é paga por uso e separada da assinatura do app Claude).
+2. Defina um limite de gastos na conta.
+3. No JARVIS, toque e segure a esfera, cole a chave e toque em **Salvar**.
+
+Modelo padrão: `claude-sonnet-5-5`. Para respostas mais baratas, tente `claude-haiku-5-5`.
+A chave fica cifrada no Android Keystore. Nunca a coloque no código nem no GitHub.
+
+Sem chave funcionam apenas os comandos locais: abrir app, lanterna, volume, configurações, trocar voz e painel.
+
+## 3. Permissões (painel de ajustes)
+
+| Permissão | Para quê |
+|---|---|
+| Microfone | Ouvir |
+| Contatos, telefone | Ligar, atender, achar contatos |
+| Notificações | Ler e responder mensagens novas |
+| Acessibilidade | Ler a tela, tocar, digitar, rolar, tocar em enviar no WhatsApp |
+| Sobrepor a outros apps | Abrir apps quando o JARVIS está em segundo plano |
+
+**Android 13+:** se notificações ou acessibilidade aparecerem bloqueadas ("configuração restrita"),
+abra *Detalhes do app*, menu de três pontos, **Permitir configurações restritas**.
+
+O Play Protect pode alertar por ser um app instalado fora da loja com permissões fortes.
+
+Instale também: app **Google** (reconhecimento de voz) e **Serviços de fala do Google** com a voz Português (Brasil).
+
+## 4. Como usar
+
+- "Ei, Jarvis, ligue a lanterna"
+- "Ei, Jarvis, pesquise receitas de cuscuz no YouTube"
+- "Ei, Jarvis, mande uma mensagem para Ana dizendo que chego às oito" → "confirmar"
+- "Ei, Jarvis, quais são minhas mensagens novas?" → "responda que já vou"
+- "Ei, Jarvis, ligue para João"
+- "Ei, Jarvis, me lembre de pagar a conta amanhã às nove"
+- "Ei, Jarvis, quando eu disser trabalho, é o contato Carlos Chefe"
+- "Pare" interrompe a fala. Tocar na esfera também.
+- Depois de uma resposta há cerca de 10 segundos para continuar sem repetir "Ei, Jarvis".
+
+Voz: o Android não informa se uma voz é masculina. Diga "trocar voz" até achar a preferida.
+
+## 5. Limites reais
+
+- **Segundo plano:** a escuta usa o SpeechRecognizer num serviço em primeiro plano. Alguns fabricantes
+  bloqueiam o microfone ou encerram o serviço com a tela apagada. O uso garantido é com o JARVIS aberto.
+- **Bateria e bipes:** o SpeechRecognizer não foi feito para escuta contínua. Consome bateria e alguns
+  aparelhos emitem um bipe a cada reinício. Um motor de palavra de ativação dedicado resolveria isso.
+- **"Pare":** com volume alto, o microfone pode não ouvir por cima da própria voz.
+- **WhatsApp:** só lê mensagens que ainda estão nas notificações, não o histórico. Para mensagem nova,
+  abre a conversa pronta; o toque automático em enviar exige acessibilidade e pode parar de funcionar
+  se o WhatsApp mudar a tela. Automatizar o WhatsApp pode contrariar os termos dele.
+- **Chamadas:** atende apenas ligações telefônicas comuns (não do WhatsApp), com uma função do Android
+  marcada como obsoleta. Com o telefone tocando, o reconhecimento pode não ouvir o comando.
+- **Tela bloqueada:** o JARVIS não desbloqueia o aparelho.
+- **Navegação em apps:** depende de o app expor textos à acessibilidade; jogos e alguns bancos não expõem.
+
+## 6. Privacidade e segurança
+
+- Comandos, memória e, quando você pede, notificações e textos da tela são enviados à API de IA.
+- O reconhecimento de voz é feito pelo serviço do aparelho, que pode enviar áudio ao fornecedor.
+- Ligar, enviar, responder, tocar e digitar sempre exigem confirmação, verificada pelo código.
+- Depois de ler notificações ou telas, abrir links, pesquisar e gravar memória também pedem confirmação.
+
+## 7. Estrutura
+
+    core/      controlador, estados, palavra de ativação, comandos locais
+    ai/        cliente da API, laço de agente, ferramentas
+    voice/     reconhecimento e fala
+    actions/   apps, aparelho, telefone, lembretes
+    services/  microfone, notificações, acessibilidade, receptores
+    ui/        esfera e painéis (Compose)
+    data/      preferências e memória
+
+Para trocar de IA, substitua `ai/ClaudeClient.kt` e `ai/Agent.kt`.

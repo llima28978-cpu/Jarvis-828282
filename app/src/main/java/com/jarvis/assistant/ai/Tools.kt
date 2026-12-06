@@ -1,0 +1,61 @@
+package com.jarvis.assistant.ai
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Declaração das ferramentas oferecidas à IA. A execução está em actions/ToolExecutor. */
+object Tools {
+    private class P(val name: String, val type: String, val desc: String, val required: Boolean = true, val options: List<String>? = null)
+
+    private fun s(name: String, desc: String, required: Boolean = true) = P(name, "string", desc, required)
+    private fun i(name: String, desc: String, required: Boolean = true) = P(name, "integer", desc, required)
+    private fun e(name: String, vararg options: String) = P(name, "string", name, true, options.toList())
+
+    private fun tool(name: String, desc: String, vararg params: P): JSONObject {
+        val props = JSONObject()
+        val required = JSONArray()
+        params.forEach { p ->
+            val o = JSONObject().put("type", p.type).put("description", p.desc)
+            p.options?.let { o.put("enum", JSONArray(it)) }
+            props.put(p.name, o)
+            if (p.required) required.put(p.name)
+        }
+        return JSONObject().put("name", name).put("description", desc).put("input_schema",
+            JSONObject().put("type", "object").put("properties", props).put("required", required))
+    }
+
+    fun definitions(): JSONArray = JSONArray(listOf(
+        tool("abrir_app", "Abre um aplicativo instalado pelo nome.", s("nome", "Nome do app")),
+        tool("abrir_url", "Abre um endereço no navegador.", s("url", "URL começando com https://")),
+        tool("pesquisar", "Pesquisa na web ou no YouTube.", s("consulta", "Termos"), e("onde", "web", "youtube")),
+        tool("abrir_configuracoes", "Abre uma tela de configurações do Android.",
+            e("secao", "geral", "wifi", "bluetooth", "tela", "som", "bateria", "aplicativos", "localizacao")),
+        tool("volume", "Controla o volume de mídia.", e("acao", "aumentar", "diminuir", "definir", "mudo"),
+            i("nivel", "0 a 100, só para definir", false)),
+        tool("lanterna", "Liga ou desliga a lanterna.", P("ligada", "boolean", "true liga")),
+        tool("criar_alarme", "Cria um alarme no app de relógio.", i("hora", "0-23"), i("minuto", "0-59"), s("rotulo", "Nome", false)),
+        tool("criar_timer", "Inicia um timer no app de relógio.", i("segundos", "Duração"), s("rotulo", "Nome", false)),
+        tool("criar_lembrete", "Agenda uma notificação de lembrete.", s("texto", "O que lembrar"),
+            s("quando", "Data e hora local no formato yyyy-MM-dd HH:mm")),
+        tool("listar_lembretes", "Lista os lembretes agendados."),
+        tool("cancelar_lembrete", "Cancela um lembrete.", i("id", "Id vindo de listar_lembretes")),
+        tool("buscar_contato", "Procura contatos na agenda.", s("nome", "Nome")),
+        tool("ligar", "Faz uma ligação telefônica (pede confirmação).", s("destino", "Nome do contato ou número")),
+        tool("atender_chamada", "Atende a chamada telefônica que está tocando."),
+        tool("encerrar_chamada", "Encerra ou recusa a chamada telefônica."),
+        tool("whatsapp_enviar", "Prepara e envia mensagem no WhatsApp (pede confirmação).",
+            s("destino", "Nome do contato ou número"), s("mensagem", "Texto exato")),
+        tool("ler_notificacoes", "Lê notificações recentes, inclusive mensagens novas do WhatsApp.", s("app", "Filtrar por app", false)),
+        tool("responder_notificacao", "Responde a uma mensagem pela própria notificação (pede confirmação).",
+            i("id", "Id vindo de ler_notificacoes"), s("mensagem", "Texto exato")),
+        tool("ler_tela", "Lê os textos e botões visíveis no app aberto."),
+        tool("tocar_na_tela", "Toca em um item visível pelo texto dele (pede confirmação).", s("texto", "Texto do item")),
+        tool("digitar", "Digita no campo de texto focado (pede confirmação).", s("texto", "Texto")),
+        tool("navegar", "Navega no aparelho.", e("acao", "voltar", "inicio", "recentes", "rolar_baixo", "rolar_cima")),
+        tool("lembrar", "Salva uma preferência, fato ou correção do usuário.", s("chave", "Assunto curto"), s("valor", "O que guardar")),
+        tool("esquecer", "Apaga um item da memória.", s("chave", "Assunto")),
+        tool("mostrar_painel", "Mostra ou fecha um painel na tela do Jarvis.",
+            e("tipo", "ajustes", "memoria", "lembretes", "notificacoes", "fechar")),
+        tool("trocar_voz", "Troca para a próxima voz em português instalada."),
+    ))
+}

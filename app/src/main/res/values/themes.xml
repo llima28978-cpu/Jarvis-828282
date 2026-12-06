@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Jarvis" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+    <string name="accessibility_description">Permite que o JARVIS leia a tela e toque, digite e role em outros aplicativos quando você pedir. O texto lido é enviado ao serviço de IA configurado.</string>
+</resources>
