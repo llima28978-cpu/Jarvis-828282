@@ -15,7 +15,7 @@ class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("jarvis", Context.MODE_PRIVATE)
 
     var model: String
-        get() = sp.getString("model", null)?.ifBlank { null } ?: "claude-sonnet-5-5"
+        get() = sp.getString("model", null)?.ifBlank { null } ?: "gemini-3.8-flash"
         set(v) = sp.edit().putString("model", v.trim()).apply()
 
     var voice: String

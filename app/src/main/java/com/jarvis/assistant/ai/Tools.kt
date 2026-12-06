@@ -15,13 +15,16 @@ object Tools {
         val props = JSONObject()
         val required = JSONArray()
         params.forEach { p ->
-            val o = JSONObject().put("type", p.type).put("description", p.desc)
+            val o = JSONObject().put("type", p.type.uppercase()).put("description", p.desc)
             p.options?.let { o.put("enum", JSONArray(it)) }
             props.put(p.name, o)
             if (p.required) required.put(p.name)
         }
-        return JSONObject().put("name", name).put("description", desc).put("input_schema",
-            JSONObject().put("type", "object").put("properties", props).put("required", required))
+        val schema = JSONObject().put("name", name).put("description", desc)
+        // Ferramentas sem parâmetros não podem declarar um objeto vazio.
+        if (params.isNotEmpty()) schema.put("parameters",
+            JSONObject().put("type", "OBJECT").put("properties", props).put("required", required))
+        return schema
     }
 
     fun definitions(): JSONArray = JSONArray(listOf(

@@ -64,7 +64,7 @@ private fun SettingsContent(controller: JarvisController, onRequestPermissions: 
     Title("AJUSTES")
     Line(if (saved) "Chave da API: salva (cifrada neste aparelho)." else "Chave da API: não configurada.")
     OutlinedTextField(key, { key = it }, Modifier.fillMaxWidth(), singleLine = true,
-        label = { Text("Chave da API (sk-ant-...)") }, visualTransformation = PasswordVisualTransformation())
+        label = { Text("Chave da API do Gemini (AIza...)") }, visualTransformation = PasswordVisualTransformation())
     OutlinedTextField(model, { model = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Modelo") })
     Button(onClick = {
         if (key.isNotBlank()) controller.prefs.apiKey = key

@@ -13,14 +13,15 @@ Se aparecer um X vermelho, abra o passo "Compilar", copie as linhas com `e:` ou 
 A chave de assinatura é gerada na compilação e guardada no cache do GitHub. O cache expira após alguns dias
 sem uso; se o Android recusar a atualização, desinstale o app antigo antes (a memória e a chave da API se perdem).
 
-## 2. Configurar a API de IA
+## 2. Configurar a API de IA (Gemini)
 
-1. Crie uma chave em https://platform.claude.com (a API é paga por uso e separada da assinatura do app Claude).
-2. Defina um limite de gastos na conta.
-3. No JARVIS, toque e segure a esfera, cole a chave e toque em **Salvar**.
+1. Abra https://aistudio.google.com, entre com a conta Google e toque em **Get API key** (Criar chave de API).
+2. No JARVIS, toque e segure a esfera, cole a chave (começa com `AIza`) e toque em **Salvar**.
 
-Modelo padrão: `claude-sonnet-5-5`. Para respostas mais baratas, tente `claude-haiku-5-5`.
+Modelo padrão: `gemini-3.8-flash`. Para mais economia, troque no mesmo painel por `gemini-3.5-flash-lite`.
+Os nomes mudam com o tempo; se aparecer "modelo não encontrado", confira a lista em ai.google.dev/gemini-api/docs/models.
 A chave fica cifrada no Android Keystore. Nunca a coloque no código nem no GitHub.
+No plano gratuito do Google, os textos enviados podem ser usados para melhorar os produtos deles; confira os termos antes de usar com dados pessoais.
 
 Sem chave funcionam apenas os comandos locais: abrir app, lanterna, volume, configurações, trocar voz e painel.
 
@@ -87,4 +88,4 @@ Voz: o Android não informa se uma voz é masculina. Diga "trocar voz" até acha
     ui/        esfera e painéis (Compose)
     data/      preferências e memória
 
-Para trocar de IA, substitua `ai/ClaudeClient.kt` e `ai/Agent.kt`.
+Para trocar de IA, substitua `ai/GeminiClient.kt` e `ai/Agent.kt`.

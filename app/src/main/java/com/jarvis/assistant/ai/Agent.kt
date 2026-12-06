@@ -13,7 +13,7 @@ import java.util.Locale
 
 /** Laço de agente: a IA planeja, chama ferramentas, lê o resultado e continua até concluir. */
 class Agent(private val prefs: Prefs, private val memory: MemoryStore, private val tools: ToolExecutor) {
-    private val client = ClaudeClient()
+    private val client = GeminiClient()
     // O histórico entre pedidos guarda só texto (pergunta e resposta final).
     private val history = ArrayDeque<Pair<String, String>>()
     private var lastUse = 0L
@@ -29,52 +29,64 @@ class Agent(private val prefs: Prefs, private val memory: MemoryStore, private v
         if (System.currentTimeMillis() - lastUse > 10 * 60_000) reset()
         lastUse = System.currentTimeMillis()
 
-        val messages = JSONArray()
+        val contents = JSONArray()
         history.forEach { (q, a) ->
-            messages.put(message("user", q))
-            messages.put(message("assistant", a))
+            contents.put(turn("user", q))
+            contents.put(turn("model", a))
         }
         val now = SimpleDateFormat("EEEE, yyyy-MM-dd HH:mm", Locale("pt", "BR")).format(Date())
-        messages.put(message("user", "[Agora: $now]\n$command"))
+        contents.put(turn("user", "[Agora: $now]\n$command"))
         val system = systemPrompt()
         val defs = Tools.definitions()
 
         repeat(12) {
-            val response = client.send(key, prefs.model, system, defs, messages)
+            val response = client.send(key, prefs.model, system, defs, contents)
             currentCoroutineContext().ensureActive()
-            val content = response.getJSONArray("content")
-            val blocks = (0 until content.length()).map { content.getJSONObject(it) }
-            val text = blocks.filter { it.optString("type") == "text" }.joinToString(" ") { it.getString("text") }.trim()
-            val stop = response.optString("stop_reason")
+            val candidate = response.optJSONArray("candidates")?.optJSONObject(0)
+            if (candidate == null) {
+                val block = response.optJSONObject("promptFeedback")?.optString("blockReason").orEmpty()
+                return if (block.isNotBlank()) "Não posso ajudar com esse pedido." else "A IA não devolveu resposta."
+            }
+            val finish = candidate.optString("finishReason")
+            val content = candidate.optJSONObject("content")
+            val parts = content?.optJSONArray("parts") ?: JSONArray()
+            val list = (0 until parts.length()).map { parts.getJSONObject(it) }
+            val calls = list.filter { it.has("functionCall") }
+            val text = list.filter { it.has("text") && !it.optBoolean("thought") }
+                .joinToString(" ") { it.getString("text") }.trim()
 
-            if (stop == "refusal") return "Não posso ajudar com esse pedido."
-            if (stop == "max_tokens") return "A resposta ficou longa demais. Tente dividir o pedido."
-            if (stop != "tool_use") {
+            if (calls.isEmpty()) {
+                if (finish == "SAFETY" || finish == "PROHIBITED_CONTENT" || finish == "BLOCKLIST") return "Não posso ajudar com esse pedido."
+                if (finish == "MAX_TOKENS" && text.isBlank()) return "A resposta ficou longa demais. Tente dividir o pedido."
                 val answer = text.ifBlank { "Concluído." }
                 history.addLast(command to answer)
                 while (history.size > 8) history.removeFirst()
                 return answer
             }
-            // Os blocos da resposta (inclusive os de raciocínio) voltam sem alteração.
-            messages.put(JSONObject().put("role", "assistant").put("content", content))
+            // A resposta do modelo volta intacta (inclui as assinaturas de raciocínio, exigidas pelo Gemini 3).
+            contents.put(JSONObject().put("role", "model").put("parts", parts))
             val results = JSONArray()
-            for (block in blocks.filter { it.optString("type") == "tool_use" }) {
+            for (call in calls) {
+                val fc = call.getJSONObject("functionCall")
                 val result = try {
-                    tools.run(block.getString("name"), block.getJSONObject("input"))
+                    tools.run(fc.getString("name"), fc.optJSONObject("args") ?: JSONObject())
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     "FALHA: ${e.message ?: e.javaClass.simpleName}"
                 }
-                results.put(JSONObject().put("type", "tool_result")
-                    .put("tool_use_id", block.getString("id")).put("content", result))
+                results.put(JSONObject().put("functionResponse", JSONObject()
+                    .put("name", fc.getString("name"))
+                    .put("response", JSONObject().put("result", result))))
             }
-            messages.put(JSONObject().put("role", "user").put("content", results))
+            // Chamadas em paralelo: todas as respostas juntas, no mesmo turno.
+            contents.put(JSONObject().put("role", "user").put("parts", results))
         }
         return "Parei porque a tarefa passou do limite de etapas."
     }
 
-    private fun message(role: String, text: String) = JSONObject().put("role", role).put("content", text)
+    private fun turn(role: String, text: String) =
+        JSONObject().put("role", role).put("parts", JSONArray().put(JSONObject().put("text", text)))
 
     private fun systemPrompt() = """
 Você é JARVIS, assistente pessoal por voz que roda no celular Android do usuário.
