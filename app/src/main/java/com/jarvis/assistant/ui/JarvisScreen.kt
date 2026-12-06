@@ -20,13 +20,13 @@ import com.jarvis.assistant.core.*
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun JarvisScreen(controller: JarvisController, onRequestPermissions: () -> Unit, onStartRequested: () -> Unit) {
+fun JarvisScreen(controller: JarvisController, hooks: Hooks) {
     MaterialTheme(colorScheme = darkColorScheme(primary = Cyan, surface = Color(0xFF03121C), onPrimary = Color.Black)) {
         Row(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 // Toque: falar ou interromper. Toque longo: ajustes.
                 Orb(UiState.mode, Modifier.fillMaxSize().combinedClickable(
-                    onClick = { if (controller.running) controller.tapOrb() else onStartRequested() },
+                    onClick = { if (controller.running) controller.tapOrb() else hooks.startListening() },
                     onLongClick = { UiState.panel = Panel.SETTINGS },
                 ))
                 Hud(
@@ -61,7 +61,7 @@ fun JarvisScreen(controller: JarvisController, onRequestPermissions: () -> Unit,
                 }
             }
             if (UiState.panel != Panel.NONE) {
-                SidePanel(controller, onRequestPermissions, Modifier.weight(0.9f).fillMaxHeight())
+                SidePanel(controller, hooks, Modifier.weight(0.9f).fillMaxHeight())
             }
         }
     }

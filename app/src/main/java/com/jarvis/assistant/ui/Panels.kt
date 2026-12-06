@@ -31,7 +31,7 @@ import com.jarvis.assistant.services.NotificationService
 import com.jarvis.assistant.services.ScreenService
 
 @Composable
-fun SidePanel(controller: JarvisController, onRequestPermissions: () -> Unit, modifier: Modifier) {
+fun SidePanel(controller: JarvisController, hooks: Hooks, modifier: Modifier) {
     val context = LocalContext.current
     Column(
         modifier.padding(8.dp).border(1.dp, Cyan.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
@@ -40,7 +40,7 @@ fun SidePanel(controller: JarvisController, onRequestPermissions: () -> Unit, mo
     ) {
         TextButton(onClick = { UiState.panel = Panel.NONE }) { Text("FECHAR") }
         when (UiState.panel) {
-            Panel.SETTINGS -> SettingsContent(controller, onRequestPermissions)
+            Panel.SETTINGS -> SettingsContent(controller, hooks)
             Panel.MEMORY -> {
                 Title("MEMÓRIA")
                 Line(controller.memory.asText())
@@ -76,7 +76,7 @@ fun SidePanel(controller: JarvisController, onRequestPermissions: () -> Unit, mo
 }
 
 @Composable
-private fun SettingsContent(controller: JarvisController, onRequestPermissions: () -> Unit) {
+private fun SettingsContent(controller: JarvisController, hooks: Hooks) {
     val context = LocalContext.current
     var key by remember { mutableStateOf("") }
     var model by remember { mutableStateOf(controller.prefs.model) }
@@ -101,7 +101,7 @@ private fun SettingsContent(controller: JarvisController, onRequestPermissions: 
     Toggle("\"Ei, Jarvis\" offline (baixa 30 MB)", offline) { offline = it; controller.setOfflineWake(it) }
 
     Title("PERMISSÕES")
-    Access("Microfone, contatos, ligações, avisos", onRequestPermissions)
+    Access("Microfone, contatos, ligações, agenda, avisos", hooks.permissions)
     Access("Ler e responder notificações" + mark(NotificationService.instance != null)) {
         open(context, Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
     }
@@ -114,6 +114,10 @@ private fun SettingsContent(controller: JarvisController, onRequestPermissions: 
     Access("Detalhes do app (configurações restritas)") {
         open(context, Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}")
     }
+    Title("DADOS")
+    Access("Cofre do Obsidian" + mark(controller.prefs.vaultUri.isNotBlank())) { hooks.pickVault() }
+    Access("Exportar memória (backup)") { hooks.exportMemory() }
+    Access("Importar memória") { hooks.importMemory() }
     Access("Vozes do aparelho") { open(context, "com.android.settings.TTS_SETTINGS") }
 }
 

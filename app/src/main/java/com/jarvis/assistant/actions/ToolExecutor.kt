@@ -33,6 +33,9 @@ class ToolExecutor(
     private val lists = ListStore(context)
     private val expenses = ExpenseStore(context)
     private val log = ActionLog(context)
+    private val calendar = CalendarActions(context, apps)
+    private val music = MusicActions(context, apps)
+    private val notes = NotesActions(context, prefs)
 
     /** Fica true após ler conteúdo de terceiros; a partir daí, saídas de dados também pedem confirmação. */
     var untrusted = false
@@ -89,6 +92,16 @@ class ToolExecutor(
         }
     }
 
+    private suspend fun summary(city: String): String {
+        val parts = mutableListOf(info.time(), info.battery())
+        if (city.isNotBlank()) parts.add(weather.load(city).second)
+        parts.add("Agenda de hoje: " + calendar.upcoming(1))
+        parts.add("Lembretes: " + reminders.describe())
+        parts.add(if (NotificationService.instance != null) "Notificações pendentes: ${NotificationService.list().size}." else "Acesso a notificações desligado.")
+        untrusted = true
+        return parts.joinToString("\n")
+    }
+
     private suspend fun dispatch(name: String, a: JSONObject): String = when (name) {
         "abrir_app" -> apps.open(a.getString("nome"))
         "abrir_url" -> a.getString("url").let { url -> guard(false, "Abrir o endereço $url?") { apps.openUrl(url) } }
@@ -107,6 +120,18 @@ class ToolExecutor(
         "gasto_registrar" -> expenses.add(a.getDouble("valor"), a.optString("descricao"))
         "gastos_resumo" -> expenses.summary(a.optString("periodo", "mes"))
         "historico" -> { UiState.panel = Panel.HISTORY; apps.bringToFront(); log.describe().lines().take(5).joinToString("\n") }
+        "agenda_consultar" -> calendar.upcoming(a.optInt("dias", 1)).also { untrusted = true }
+        "agenda_criar" -> calendar.create(a.getString("titulo"), a.getString("inicio"), a.optString("fim"), a.optString("local"))
+        "musica" -> music.control(a.getString("acao"))
+        "tocar_musica" -> music.play(a.getString("busca"))
+        "nota_anotar" -> a.getString("texto").let { t ->
+            guard(false, "Anotar no Obsidian: $t?") { notes.append(t, a.optString("nota")) }
+        }
+        "nota_criar" -> a.getString("titulo").let { title ->
+            guard(false, "Criar a nota $title no Obsidian?") { notes.create(title, a.getString("texto")) }
+        }
+        "nota_buscar" -> notes.search(a.getString("termo")).also { untrusted = true }
+        "resumo_do_dia" -> summary(a.optString("cidade"))
         "configurar" -> configure(a.getString("opcao"), a.getString("valor"))
         "abrir_configuracoes" -> apps.openSettings(a.optString("secao", "geral"))
         "volume" -> device.volume(a.getString("acao"), a.optInt("nivel", -1))

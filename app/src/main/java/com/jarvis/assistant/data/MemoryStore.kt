@@ -19,6 +19,21 @@ class MemoryStore(context: Context) {
         return found
     }
 
+    fun exportJson(): String = load().toString(2)
+
+    /** Junta o conteúdo importado à memória atual. Devolve quantos itens entraram. */
+    fun importJson(text: String): Int {
+        val incoming = JSONObject(text)
+        val current = load()
+        var n = 0
+        for (k in incoming.keys()) {
+            val v = incoming.optString(k)
+            if (k.isNotBlank() && v.isNotBlank()) { current.put(k.trim().lowercase(), v.trim()); n++ }
+        }
+        save(current)
+        return n
+    }
+
     fun clear() = save(JSONObject())
 
     fun entries(): List<Pair<String, String>> {

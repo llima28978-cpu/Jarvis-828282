@@ -15,6 +15,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.jarvis.assistant.core.Panel
 import com.jarvis.assistant.core.UiState
 import com.jarvis.assistant.services.JarvisService
+import com.jarvis.assistant.ui.Hooks
 import com.jarvis.assistant.ui.JarvisScreen
 
 class MainActivity : ComponentActivity() {
@@ -23,6 +24,35 @@ class MainActivity : ComponentActivity() {
 
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         startListening()
+    }
+
+    private val pickVault = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            runCatching {
+                contentResolver.takePersistableUriPermission(uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            }
+            controller.prefs.vaultUri = uri.toString()
+            UiState.status = "Cofre do Obsidian escolhido."
+        }
+    }
+
+    private val saveMemory = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            val ok = runCatching {
+                contentResolver.openOutputStream(uri, "wt")?.use { it.write(controller.memory.exportJson().toByteArray()) }
+            }.isSuccess
+            UiState.status = if (ok) "Memória exportada." else "Não consegui exportar a memória."
+        }
+    }
+
+    private val loadMemory = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            UiState.status = runCatching {
+                val text = contentResolver.openInputStream(uri)?.use { it.readBytes().take(1_000_000).toByteArray().decodeToString() }.orEmpty()
+                "Memória importada: ${controller.memory.importJson(text)} itens."
+            }.getOrDefault("Arquivo de memória inválido.")
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,7 +65,15 @@ class MainActivity : ComponentActivity() {
         }
         assistRequested = intent?.action == Intent.ACTION_ASSIST
         if (controller.prefs.apiKey.isBlank()) UiState.panel = Panel.SETTINGS
-        setContent { JarvisScreen(controller, onRequestPermissions = ::requestAll, onStartRequested = ::startListening) }
+        setContent {
+            JarvisScreen(controller, Hooks(
+                permissions = ::requestAll,
+                startListening = ::startListening,
+                pickVault = { pickVault.launch(null) },
+                exportMemory = { saveMemory.launch("jarvis-memoria.json") },
+                importMemory = { loadMemory.launch(arrayOf("*/*")) },
+            ))
+        }
         if (!hasMicrophone()) requestAll()
     }
 
@@ -80,6 +118,7 @@ class MainActivity : ComponentActivity() {
             Manifest.permission.READ_CONTACTS,
             Manifest.permission.CALL_PHONE,
             Manifest.permission.ANSWER_PHONE_CALLS,
+            Manifest.permission.READ_CALENDAR,
         )
         if (Build.VERSION.SDK_INT >= 33) list.add(Manifest.permission.POST_NOTIFICATIONS)
         permissions.launch(list.toTypedArray())
