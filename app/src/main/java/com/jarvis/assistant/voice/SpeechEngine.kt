@@ -19,6 +19,9 @@ class SpeechEngine(
     private val onPartial: (String) -> Unit,
     private val onProblem: (String) -> Unit,
 ) {
+    /** Recebe o volume da voz (0 a 1) enquanto o Google escuta. */
+    var onLevel: (Float) -> Unit = {}
+
     private val handler = Handler(Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
     private var active = false
@@ -102,7 +105,7 @@ class SpeechEngine(
 
         override fun onReadyForSpeech(params: Bundle?) { onProblem("") }
         override fun onBeginningOfSpeech() {}
-        override fun onRmsChanged(rmsdB: Float) {}
+        override fun onRmsChanged(rmsdB: Float) { onLevel(((rmsdB + 2f) / 12f).coerceIn(0f, 1f)) }
         override fun onBufferReceived(buffer: ByteArray?) {}
         override fun onEndOfSpeech() {}
         override fun onEvent(eventType: Int, params: Bundle?) {}

@@ -31,6 +31,11 @@ object TextRules {
         return null
     }
 
+    private val endPhrases = setOf("obrigado", "obrigado jarvis", "valeu", "valeu jarvis", "tchau", "tchau jarvis",
+        "encerrar", "pode encerrar", "isso e tudo", "so isso", "era so isso")
+
+    fun endsConversation(heard: String) = normalize(heard) in endPhrases
+
     private val stopPhrases = setOf("pare", "para", "pare jarvis", "para jarvis", "jarvis pare", "jarvis para",
         "ei jarvis pare", "ei jarvis para", "silencio", "chega", "pode parar")
 

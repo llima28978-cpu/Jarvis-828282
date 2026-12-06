@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import com.jarvis.assistant.core.Mode
+import com.jarvis.assistant.core.UiState
 import kotlin.math.*
 import kotlin.random.Random
 
@@ -94,7 +95,7 @@ private class Motion {
     var shell = 0f
     var scale = 0.85f
 
-    fun step(dt: Float, mode: Mode) {
+    fun step(dt: Float, mode: Mode, level: Float) {
         time += dt
         spin += dt * when (mode) {
             Mode.THINKING -> 1.6f
@@ -109,13 +110,14 @@ private class Motion {
             else -> 0f
         }
         val targetScale = when (mode) {
-            Mode.SPEAKING -> 2.1f + 0.16f * sin(time * 5f) + 0.08f * sin(time * 11f)
+            Mode.SPEAKING ->
+                if (level > 0.02f) 1.7f + level * 1.1f else 2.1f + 0.16f * sin(time * 5f) + 0.08f * sin(time * 11f)
             Mode.THINKING -> 0.95f
-            Mode.LISTENING -> 1.05f
+            Mode.LISTENING -> 1.05f + level * 0.35f
             Mode.IDLE -> 0.85f
             Mode.OFF -> 0.7f
         }
-        val ease = 1f - exp(-dt * 3.5f)
+        val ease = 1f - exp(-dt * (if (level > 0.02f) 10f else 3.5f))
         shell += (targetShell - shell) * ease
         scale += (targetScale - scale) * ease
     }
@@ -134,7 +136,8 @@ fun Orb(mode: Mode, modifier: Modifier = Modifier) {
             withFrameNanos { now ->
                 val dt = if (last == 0L) 0f else ((now - last) / 1e9f).coerceAtMost(0.05f)
                 last = now
-                motion.step(dt, current)
+                motion.step(dt, current, UiState.level)
+                UiState.level *= exp(-dt * 3f)
                 frame = now
             }
         }

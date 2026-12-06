@@ -17,5 +17,7 @@ object UiState {
     var panel by mutableStateOf(Panel.NONE)
     /** Texto da ação aguardando "confirmar" ou "cancelar". */
     var weather by mutableStateOf<WeatherInfo?>(null)
+    /** Volume atual (0 a 1) da voz do usuário ou do Jarvis; faz a esfera reagir. */
+    var level by mutableStateOf(0f)
     var pending by mutableStateOf<String?>(null)
 }

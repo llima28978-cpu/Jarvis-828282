@@ -96,9 +96,12 @@ private fun SettingsContent(controller: JarvisController, hooks: Hooks) {
 
     var natural by remember { mutableStateOf(controller.prefs.naturalVoice) }
     var offline by remember { mutableStateOf(controller.prefs.offlineWake) }
+    var continuous by remember { mutableStateOf(controller.prefs.continuous) }
     Title("VOZ E ESCUTA")
     Toggle("Voz natural (Gemini)", natural) { natural = it; controller.prefs.naturalVoice = it }
     Toggle("\"Ei, Jarvis\" offline (baixa 30 MB)", offline) { offline = it; controller.setOfflineWake(it) }
+
+    Toggle("Modo conversa (fica ouvindo 2 min)", continuous) { continuous = it; controller.prefs.continuous = it }
 
     Title("PERMISSÕES")
     Access("Microfone, contatos, ligações, agenda, avisos", hooks.permissions)

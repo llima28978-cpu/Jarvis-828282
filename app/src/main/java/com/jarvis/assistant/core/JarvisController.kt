@@ -23,6 +23,10 @@ class JarvisController(context: Context) {
     private val agent = Agent(prefs, memory, tools)
     private val speech = SpeechEngine(app, ::onHeard, ::onPartial) { UiState.status = it }
 
+    init {
+        speech.onLevel = { UiState.level = UiState.level * 0.6f + it * 0.4f }
+    }
+
     // Escuta offline (opcional). O Google só fica ligado enquanto se espera um comando falado.
     private var wake: WakeEngine? = null
     private var googleActive = true
@@ -61,12 +65,13 @@ class JarvisController(context: Context) {
     }
 
     fun listenNow() {
-        followUpUntil = System.currentTimeMillis() + 10_000
+        val window = if (prefs.continuous) 120_000L else 10_000L
+        followUpUntil = System.currentTimeMillis() + window
         UiState.mode = Mode.LISTENING
         useGoogle(true)
         // Volta ao repouso quando a janela de conversa expira em silêncio.
         scope.launch {
-            delay(10_100)
+            delay(window + 100)
             if (UiState.mode == Mode.LISTENING && pendingAnswer == null && System.currentTimeMillis() >= followUpUntil) {
                 UiState.mode = Mode.IDLE
                 useGoogle(false)
@@ -128,6 +133,7 @@ class JarvisController(context: Context) {
             job = scope.launch { say("Sim, estou ouvindo."); listenNow() }
             return
         }
+        if (TextRules.endsConversation(command)) { UiState.heard = command; stopAll(); return }
         if (TextRules.isStop(command)) { stopAll(); return }
         handle(command)
     }

@@ -4,6 +4,7 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.util.Base64
+import com.jarvis.assistant.core.UiState
 import com.jarvis.assistant.data.Prefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -80,6 +81,21 @@ class GeminiVoice(private val prefs: Prefs) {
         return Audio(raw, rate)
     }
 
+    /** Volume (0 a 1) do trecho que está tocando, para a esfera acompanhar a voz. */
+    private fun levelAt(pcm: ByteArray, frame: Int): Float {
+        var i = (frame * 2).coerceAtLeast(0)
+        val end = minOf(i + 1920, pcm.size - 1)
+        var sum = 0.0
+        var n = 0
+        while (i < end) {
+            val s = ((pcm[i].toInt() and 0xff) or (pcm[i + 1].toInt() shl 8)).toShort().toInt()
+            sum += s.toDouble() * s
+            n++
+            i += 2
+        }
+        return if (n == 0) 0f else (Math.sqrt(sum / n) / 7000.0).toFloat().coerceIn(0f, 1f)
+    }
+
     private suspend fun play(audio: Audio): Boolean {
         val t = try {
             AudioTrack.Builder()
@@ -103,8 +119,12 @@ class GeminiVoice(private val prefs: Prefs) {
             t.play()
             val limit = System.currentTimeMillis() + frames * 1000L / audio.rate + 1500
             while (t.playState == AudioTrack.PLAYSTATE_PLAYING &&
-                t.playbackHeadPosition < frames && System.currentTimeMillis() < limit) delay(40)
+                t.playbackHeadPosition < frames && System.currentTimeMillis() < limit) {
+                UiState.level = levelAt(audio.pcm, t.playbackHeadPosition)
+                delay(40)
+            }
         } finally {
+            UiState.level = 0f
             runCatching { t.stop() }
             t.release()
             if (track === t) track = null

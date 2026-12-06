@@ -82,6 +82,8 @@ object Tools {
         tool("nota_criar", "Cria uma nota nova no Obsidian.", s("titulo", "Título"), s("texto", "Conteúdo")),
         tool("nota_buscar", "Procura um termo nas notas do Obsidian.", s("termo", "O que procurar")),
         tool("resumo_do_dia", "Reúne hora, bateria, clima, agenda, lembretes e notificações para o resumo do dia.", s("cidade", "Cidade para o clima", false)),
+        tool("olhar_camera", "Tira uma foto com a câmera e responde uma pergunta sobre o que ela mostra (ler texto, traduzir, descrever).", s("pergunta", "O que perguntar sobre a imagem")),
+        tool("verificar_atualizacao", "Verifica se há uma versão mais nova do Jarvis no GitHub."),
         tool("clima", "Mostra e informa o clima atual e a previsão de hoje de uma cidade, com mapa de vento na tela.", s("cidade", "Nome da cidade")),
         tool("diagnostico", "Verifica quais permissões e recursos do Jarvis estão ativados e mostra a tela de diagnóstico."),
         tool("trocar_voz", "Troca para a próxima voz em português instalada."),

@@ -36,6 +36,8 @@ class ToolExecutor(
     private val calendar = CalendarActions(context, apps)
     private val music = MusicActions(context, apps)
     private val notes = NotesActions(context, prefs)
+    private val vision = VisionActions(context, prefs)
+    private val updates = UpdateActions(context, apps)
 
     /** Fica true após ler conteúdo de terceiros; a partir daí, saídas de dados também pedem confirmação. */
     var untrusted = false
@@ -83,7 +85,7 @@ class ToolExecutor(
             "conversa_continua" -> { prefs.continuous = on; if (on) "Modo conversa ligado. Diga obrigado para encerrar." else "Modo conversa desligado." }
             "voz_natural" -> { prefs.naturalVoice = on; if (on) "Voz natural ligada." else "Voz natural desligada." }
             "trava_biometrica" ->
-                if (on) { prefs.lock = true; "Trava ligada. Ligações, mensagens e leituras pedirão seu desbloqueio." }
+                if (on) { if (!needAuth()) noAuth else { prefs.lock = true; "Trava ligada. Ligações, mensagens e leituras pedirão seu desbloqueio." } }
                 else if (!needAuth()) noAuth else { prefs.lock = false; "Trava desligada." }
             "modo_convidado" ->
                 if (on) { prefs.guest = true; "Modo convidado ligado." }
@@ -132,6 +134,10 @@ class ToolExecutor(
         }
         "nota_buscar" -> notes.search(a.getString("termo")).also { untrusted = true }
         "resumo_do_dia" -> summary(a.optString("cidade"))
+        "olhar_camera" -> a.getString("pergunta").let { q ->
+            guard(true, "Tirar uma foto e enviar ao Gemini para analisar?") { vision.look(q).also { untrusted = true } }
+        }
+        "verificar_atualizacao" -> updates.check()
         "configurar" -> configure(a.getString("opcao"), a.getString("valor"))
         "abrir_configuracoes" -> apps.openSettings(a.optString("secao", "geral"))
         "volume" -> device.volume(a.getString("acao"), a.optInt("nivel", -1))
