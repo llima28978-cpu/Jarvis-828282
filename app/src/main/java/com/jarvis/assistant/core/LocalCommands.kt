@@ -15,6 +15,7 @@ object LocalCommands {
             t.matches(Regex("(abaixe|abaixar|abaixa|diminua|diminuir|diminui) (o )?volume")) -> cmd("volume", "acao" to "diminuir")
             t.matches(Regex("(abra |abrir |abre )?(as )?configuracoes( do (celular|telefone))?")) -> cmd("abrir_configuracoes", "secao" to "geral")
             t.matches(Regex("(abra |abrir |mostre |mostrar )?(o )?painel( do jarvis)?|(abra |abrir )?(as )?configuracoes do jarvis")) -> cmd("mostrar_painel", "tipo" to "ajustes")
+            t.matches(Regex("(abra |abrir |mostre |mostrar |faca |fazer )?(o |um )?diagnostico( do jarvis)?")) -> cmd("diagnostico")
             t.matches(Regex("(troque|trocar|troca|mude|mudar|muda) (a |de )?voz")) -> cmd("trocar_voz")
             t.matches(Regex("(feche|fechar|fecha) (o )?painel")) -> cmd("mostrar_painel", "tipo" to "fechar")
             else -> openApp.find(t)?.groupValues?.get(3)

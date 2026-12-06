@@ -19,6 +19,8 @@ class ToolExecutor(
     private val device = DeviceActions(context)
     private val phone = PhoneActions(context)
     private val reminders = Reminders(context)
+    private val weather = Weather()
+    private val diagnostics = Diagnostics(context)
 
     /** Fica true após ler conteúdo de terceiros; a partir daí, saídas de dados também pedem confirmação. */
     var untrusted = false
@@ -81,6 +83,8 @@ class ToolExecutor(
             }
             apps.bringToFront()
         }
+        "clima" -> weather.show(a.getString("cidade")).also { if (!it.startsWith("FALHA")) apps.bringToFront() }
+        "diagnostico" -> { UiState.panel = Panel.DIAGNOSTICS; apps.bringToFront(); diagnostics.speak() }
         "trocar_voz" -> changeVoice()
         else -> "FALHA: ferramenta desconhecida."
     }

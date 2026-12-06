@@ -2,7 +2,12 @@ package com.jarvis.assistant.ui
 
 import android.content.Context
 import android.content.Intent
+import android.annotation.SuppressLint
 import android.net.Uri
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.ui.viewinterop.AndroidView
+import com.jarvis.assistant.actions.Diagnostics
 import android.provider.Settings
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -16,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.sp
 import com.jarvis.assistant.actions.Reminders
 import com.jarvis.assistant.core.*
@@ -48,6 +54,14 @@ fun SidePanel(controller: JarvisController, onRequestPermissions: () -> Unit, mo
                 val items = NotificationService.list().take(15)
                 if (items.isEmpty()) Line("Nada para mostrar, ou o acesso não foi autorizado.")
                 items.forEach { Line("${it.app} • ${it.title}\n${it.text}") }
+            }
+            Panel.WEATHER -> WeatherContent()
+            Panel.DIAGNOSTICS -> {
+                Title("DIAGNÓSTICO")
+                Diagnostics(context).report().forEach { (name, ok) ->
+                    Text((if (ok) "✓ " else "✗ ") + name, color = if (ok) Cyan else Color(0xFFFFB74D), fontSize = 13.sp)
+                }
+                Access("Abrir ajustes para ativar") { UiState.panel = Panel.SETTINGS }
             }
             Panel.NONE -> {}
         }
@@ -88,6 +102,31 @@ private fun SettingsContent(controller: JarvisController, onRequestPermissions: 
         open(context, Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}")
     }
     Access("Vozes do aparelho") { open(context, "com.android.settings.TTS_SETTINGS") }
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun WeatherContent() {
+    val info = UiState.weather
+    Title("CLIMA")
+    if (info == null) { Line("Peça: Ei, Jarvis, como está o clima em sua cidade?"); return }
+    Line(info.summary)
+    val url = "https://embed.windy.com/embed2.html?lat=${info.lat}&lon=${info.lon}&detailLat=${info.lat}&detailLon=${info.lon}" +
+        "&zoom=7&level=surface&overlay=wind&product=ecmwf&menu=&message=&marker=true&calendar=now&type=map&location=coordinates&metricWind=km%2Fh&metricTemp=%C2%B0C"
+    AndroidView(
+        modifier = Modifier.fillMaxWidth().height(230.dp),
+        factory = { ctx ->
+            WebView(ctx).apply {
+                setBackgroundColor(android.graphics.Color.BLACK)
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                webViewClient = WebViewClient()
+                loadUrl(url)
+            }
+        },
+        update = { if (it.tag != url) { it.tag = url; it.loadUrl(url) } },
+    )
+    Line("Mapa de vento: Windy.com")
 }
 
 private fun mark(on: Boolean) = if (on) "  ✓" else ""

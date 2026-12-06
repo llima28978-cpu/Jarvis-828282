@@ -59,6 +59,8 @@ object Tools {
         tool("esquecer", "Apaga um item da memória.", s("chave", "Assunto")),
         tool("mostrar_painel", "Mostra ou fecha um painel na tela do Jarvis.",
             e("tipo", "ajustes", "memoria", "lembretes", "notificacoes", "fechar")),
+        tool("clima", "Mostra e informa o clima atual e a previsão de hoje de uma cidade, com mapa de vento na tela.", s("cidade", "Nome da cidade")),
+        tool("diagnostico", "Verifica quais permissões e recursos do Jarvis estão ativados e mostra a tela de diagnóstico."),
         tool("trocar_voz", "Troca para a próxima voz em português instalada."),
     ))
 }

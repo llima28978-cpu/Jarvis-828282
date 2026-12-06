@@ -5,7 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 enum class Mode { OFF, IDLE, LISTENING, THINKING, SPEAKING }
-enum class Panel { NONE, SETTINGS, MEMORY, REMINDERS, NOTIFICATIONS }
+enum class Panel { NONE, SETTINGS, MEMORY, REMINDERS, NOTIFICATIONS, WEATHER, DIAGNOSTICS }
+
+data class WeatherInfo(val place: String, val lat: Double, val lon: Double, val summary: String)
 
 object UiState {
     var mode by mutableStateOf(Mode.OFF)
@@ -14,5 +16,6 @@ object UiState {
     var status by mutableStateOf("")
     var panel by mutableStateOf(Panel.NONE)
     /** Texto da ação aguardando "confirmar" ou "cancelar". */
+    var weather by mutableStateOf<WeatherInfo?>(null)
     var pending by mutableStateOf<String?>(null)
 }
