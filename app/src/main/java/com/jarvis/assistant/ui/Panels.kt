@@ -87,6 +87,7 @@ private fun SettingsContent(controller: JarvisController, hooks: Hooks) {
     OutlinedTextField(key, { key = it }, Modifier.fillMaxWidth(), singleLine = true,
         label = { Text("Chave da API do Gemini (AIza...)") }, visualTransformation = PasswordVisualTransformation())
     OutlinedTextField(model, { model = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Modelo") })
+    Line("Chave gratuita do Google AI Studio: tem limite de pedidos por minuto e por dia. Se estourar, ele avisa; espere um pouco.")
     Button(onClick = {
         if (key.isNotBlank()) controller.prefs.apiKey = key
         controller.prefs.model = model

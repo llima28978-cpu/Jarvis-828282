@@ -15,7 +15,7 @@ class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("jarvis", Context.MODE_PRIVATE)
 
     var model: String
-        get() = sp.getString("model", null)?.ifBlank { null } ?: "gemini-3.8-flash"
+        get() = sp.getString("model", null)?.ifBlank { null } ?: "gemini-3.5-flash-lite"
         set(v) = sp.edit().putString("model", v.trim()).apply()
 
     var voice: String
@@ -23,7 +23,7 @@ class Prefs(context: Context) {
         set(v) = sp.edit().putString("voice", v).apply()
 
     var naturalVoice: Boolean
-        get() = sp.getBoolean("natural", true)
+        get() = sp.getBoolean("natural", false)
         set(v) = sp.edit().putBoolean("natural", v).apply()
 
     var geminiVoice: String

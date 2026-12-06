@@ -2,6 +2,7 @@ package com.jarvis.assistant.ai
 
 import android.util.Base64
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -36,24 +37,31 @@ class GeminiClient {
         val payload = body.toString().toByteArray()
         val name = model.removePrefix("models/").trim()
         return withContext(Dispatchers.IO) {
-            val c = URL("https://generativelanguage.googleapis.com/v1beta/models/$name:generateContent")
-                .openConnection() as HttpURLConnection
-            try {
-                c.requestMethod = "POST"
-                c.connectTimeout = 15_000
-                c.readTimeout = 90_000
-                c.doOutput = true
-                c.setRequestProperty("content-type", "application/json")
-                c.setRequestProperty("x-goog-api-key", apiKey)
-                c.outputStream.use { it.write(payload) }
-                val code = c.responseCode
-                val text = (if (code in 200..299) c.inputStream else c.errorStream)
-                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
-                if (code !in 200..299) throw IllegalStateException(describeError(code, text))
-                JSONObject(text)
-            } finally {
-                c.disconnect()
+            var result: JSONObject? = null
+            // Na cota gratuita o limite por minuto é baixo: se estourar, espera um pouco e tenta mais uma vez.
+            for (attempt in 0..1) {
+                val c = URL("https://generativelanguage.googleapis.com/v1beta/models/$name:generateContent")
+                    .openConnection() as HttpURLConnection
+                try {
+                    c.requestMethod = "POST"
+                    c.connectTimeout = 15_000
+                    c.readTimeout = 90_000
+                    c.doOutput = true
+                    c.setRequestProperty("content-type", "application/json")
+                    c.setRequestProperty("x-goog-api-key", apiKey)
+                    c.outputStream.use { it.write(payload) }
+                    val code = c.responseCode
+                    val text = (if (code in 200..299) c.inputStream else c.errorStream)
+                        ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    if (code == 429 && attempt == 0) { delay(6_000); continue }
+                    if (code !in 200..299) throw IllegalStateException(describeError(code, text))
+                    result = JSONObject(text)
+                    break
+                } finally {
+                    c.disconnect()
+                }
             }
+            result ?: throw IllegalStateException(describeError(429, ""))
         }
     }
 
@@ -63,7 +71,7 @@ class GeminiClient {
             400 -> if (detail.contains("API key", ignoreCase = true)) "a chave da API é inválida." else "pedido recusado. $detail"
             403 -> "a chave da API não tem permissão. Confira se é do Google AI Studio."
             404 -> "modelo não encontrado. Confira o nome nos ajustes."
-            429 -> "limite de uso do Gemini atingido. Tente de novo em instantes."
+            429 -> "o limite gratuito do Gemini acabou por agora. Espere cerca de um minuto, ou até amanhã se foi o limite do dia."
             500, 503 -> "o serviço do Gemini está instável. Tente de novo."
             else -> "erro $code da API. $detail"
         }

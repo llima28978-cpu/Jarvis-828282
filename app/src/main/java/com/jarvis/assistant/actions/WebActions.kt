@@ -31,6 +31,7 @@ class WebActions(private val prefs: Prefs) {
                 c.setRequestProperty("x-goog-api-key", prefs.apiKey)
                 c.outputStream.use { it.write(body.toString().toByteArray()) }
                 val code = c.responseCode
+                if (code == 429) return@withContext "FALHA: o limite gratuito do Gemini acabou por agora."
                 if (code !in 200..299) return@withContext "FALHA: a pesquisa na web não está disponível agora (erro $code)."
                 val json = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
                 val cand = json.optJSONArray("candidates")?.optJSONObject(0) ?: return@withContext "FALHA: a pesquisa não trouxe resultado."

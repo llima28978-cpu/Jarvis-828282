@@ -22,8 +22,12 @@ Alternativa no computador: abra a pasta no Android Studio e use Run.
 1. Abra https://aistudio.google.com, entre com a conta Google e toque em **Get API key** (Criar chave de API).
 2. No JARVIS, toque e segure a esfera, cole a chave (começa com `AIza`) e toque em **Salvar**.
 
-Modelo padrão: `gemini-3.8-flash`. Para mais economia, troque no mesmo painel por `gemini-3.5-flash-lite`.
+Modelo padrão: `gemini-3.5-flash-lite`, o mais econômico, pensado para a chave gratuita. Para respostas mais inteligentes,
+troque no mesmo painel por `gemini-3.8-flash`, sabendo que a cota grátis acaba mais rápido.
 Os nomes mudam com o tempo; se aparecer "modelo não encontrado", confira a lista em ai.google.dev/gemini-api/docs/models.
+**Chave gratuita:** há limite de pedidos por minuto e por dia. Cada comando que usa a IA gasta um ou mais pedidos.
+Comandos simples (lanterna, volume, bateria, hora, abrir app) não gastam nada. A voz natural vem **desligada** para poupar
+a cota; ligue nos ajustes se quiser. Busca na web e análise de foto podem não estar liberadas no plano gratuito.
 A chave fica cifrada no Android Keystore. Nunca a coloque no código nem no GitHub.
 No plano gratuito do Google, os textos enviados podem ser usados para melhorar os produtos deles; confira os termos antes de usar com dados pessoais.
 
