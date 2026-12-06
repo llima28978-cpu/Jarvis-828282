@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -87,6 +88,12 @@ private fun SettingsContent(controller: JarvisController, onRequestPermissions: 
         key = ""
     }) { Text("Salvar") }
 
+    var natural by remember { mutableStateOf(controller.prefs.naturalVoice) }
+    var offline by remember { mutableStateOf(controller.prefs.offlineWake) }
+    Title("VOZ E ESCUTA")
+    Toggle("Voz natural (Gemini)", natural) { natural = it; controller.prefs.naturalVoice = it }
+    Toggle("\"Ei, Jarvis\" offline (baixa 30 MB)", offline) { offline = it; controller.setOfflineWake(it) }
+
     Title("PERMISSÕES")
     Access("Microfone, contatos, ligações, avisos", onRequestPermissions)
     Access("Ler e responder notificações" + mark(NotificationService.instance != null)) {
@@ -135,6 +142,14 @@ private fun open(context: Context, action: String, data: String? = null) {
     val intent = Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     if (data != null) intent.data = Uri.parse(data)
     runCatching { context.startActivity(intent) }
+}
+
+@Composable
+private fun Toggle(label: String, on: Boolean, change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Switch(on, change)
+    }
 }
 
 @Composable private fun Title(text: String) = Text(text, color = Cyan, fontSize = 16.sp)

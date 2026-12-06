@@ -4,6 +4,7 @@ import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
+import com.jarvis.assistant.core.UiState
 import com.jarvis.assistant.data.Prefs
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
@@ -15,6 +16,7 @@ class Speaker(context: Context, private val prefs: Prefs) {
     private var current: CompletableDeferred<Unit>? = null
     private var currentId = ""
     private lateinit var tts: TextToSpeech
+    private val natural = GeminiVoice(prefs)
 
     init {
         tts = TextToSpeech(context) { status ->
@@ -52,6 +54,14 @@ class Speaker(context: Context, private val prefs: Prefs) {
     }.getOrDefault(emptyList())
 
     suspend fun speak(text: String) {
+        if (prefs.naturalVoice && prefs.apiKey.isNotBlank()) {
+            if (natural.speak(text)) return
+            UiState.status = "Voz natural indisponível, usando a voz do Android."
+        }
+        speakWithAndroid(text)
+    }
+
+    private suspend fun speakWithAndroid(text: String) {
         if (withTimeoutOrNull(5000) { ready.await() } != true) return
         val done = CompletableDeferred<Unit>()
         current = done
@@ -62,11 +72,18 @@ class Speaker(context: Context, private val prefs: Prefs) {
     }
 
     fun stop() {
+        natural.stop()
         if (ready.isCompleted) tts.stop()
         current?.complete(Unit)
     }
 
     fun nextVoice(): String {
+        if (prefs.naturalVoice && prefs.apiKey.isNotBlank()) {
+            val all = GeminiVoice.VOICES
+            val next = all[(all.indexOf(prefs.geminiVoice) + 1) % all.size]
+            prefs.geminiVoice = next
+            return "Agora estou com a voz $next."
+        }
         val list = voices()
         if (list.size < 2) return "Só há uma voz em português instalada. Baixe outras nas configurações de conversão de texto em voz."
         val index = (list.indexOfFirst { it.name == tts.voice?.name } + 1) % list.size

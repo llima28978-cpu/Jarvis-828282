@@ -22,6 +22,18 @@ class Prefs(context: Context) {
         get() = sp.getString("voice", "") ?: ""
         set(v) = sp.edit().putString("voice", v).apply()
 
+    var naturalVoice: Boolean
+        get() = sp.getBoolean("natural", true)
+        set(v) = sp.edit().putBoolean("natural", v).apply()
+
+    var geminiVoice: String
+        get() = sp.getString("gvoice", "Charon") ?: "Charon"
+        set(v) = sp.edit().putString("gvoice", v).apply()
+
+    var offlineWake: Boolean
+        get() = sp.getBoolean("offline_wake", false)
+        set(v) = sp.edit().putBoolean("offline_wake", v).apply()
+
     var apiKey: String
         get() = runCatching {
             val data = Base64.decode(sp.getString("key", "") ?: "", Base64.NO_WRAP)

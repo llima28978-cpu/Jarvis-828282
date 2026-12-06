@@ -15,14 +15,18 @@ object TextRules {
             .replace(spaces, " ")
             .trim()
 
-    private val wake = Regex("\\b(ei|hey|ey|e|oi|ok|ai) (jarvis|jarves|jarvi|javis|jarbas|jarviz|garvis|charves)\\b")
+    private val wake = Regex("\\b(ei|hey|ey|e|oi|ok|ai|hei|eh|ae) (jarvis|jarves|jarvi|javis|jarbas|jarviz|garvis|charves|gervais|jarvas|javes|jarvez|jarbis|jarvy|jarvus)\\b")
 
     /** Retorna o comando dito após "Ei, Jarvis" (pode ser vazio) ou null se não houve ativação. */
     fun afterWakeWord(heard: String): String? {
         val words = heard.trim().split(spaces)
         for (i in words.indices) {
-            val pair = normalize(words.drop(i).take(2).joinToString(" "))
-            if (wake.matches(pair)) return words.drop(i + 2).joinToString(" ").trim()
+            val two = normalize(words.drop(i).take(2).joinToString(" "))
+            if (wake.matches(two)) return words.drop(i + 2).joinToString(" ").trim()
+            // O modelo offline pode separar "jarvis" em duas palavras ("já vis").
+            if (i + 2 < words.size && wake.matches(normalize(words[i] + " " + words[i + 1] + words[i + 2]))) {
+                return words.drop(i + 3).joinToString(" ").trim()
+            }
         }
         return null
     }

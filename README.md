@@ -25,6 +25,17 @@ No plano gratuito do Google, os textos enviados podem ser usados para melhorar o
 
 Sem chave funcionam apenas os comandos locais: abrir app, lanterna, volume, configurações, trocar voz e painel.
 
+## 2b. Voz natural e escuta offline
+
+Nos ajustes (toque e segure a bola), seção **Voz e escuta**:
+
+- **Voz natural (Gemini):** usa o modelo `gemini-3.8-flash-tts` com voz masculina (Charon). Gasta a cota da sua chave e
+  acrescenta cerca de um a dois segundos antes de falar. Se falhar, o Android fala no lugar. "Trocar voz" muda entre
+  Charon, Orus, Fenrir, Algenib, Alnilam, Achird e Puck.
+- **"Ei, Jarvis" offline:** baixa uma vez o modelo de voz português do Vosk (cerca de 30 MB, de alphacephei.com) e passa
+  a ouvir "Ei, Jarvis", "Pare" e "Confirmar" sem internet. O reconhecimento do Google só entra para ouvir o comando.
+  Vem desligado por padrão. Se algo falhar, desligue a opção.
+
 ## 3. Permissões (painel de ajustes)
 
 | Permissão | Para quê |

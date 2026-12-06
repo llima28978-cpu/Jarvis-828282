@@ -5,8 +5,10 @@ import com.jarvis.assistant.actions.ToolExecutor
 import com.jarvis.assistant.ai.Agent
 import com.jarvis.assistant.data.MemoryStore
 import com.jarvis.assistant.data.Prefs
+import com.jarvis.assistant.voice.ModelManager
 import com.jarvis.assistant.voice.Speaker
 import com.jarvis.assistant.voice.SpeechEngine
+import com.jarvis.assistant.voice.WakeEngine
 import kotlinx.coroutines.*
 import org.json.JSONObject
 
@@ -21,6 +23,10 @@ class JarvisController(context: Context) {
     private val agent = Agent(prefs, memory, tools)
     private val speech = SpeechEngine(app, ::onHeard, ::onPartial) { UiState.status = it }
 
+    // Escuta offline (opcional). O Google só fica ligado enquanto se espera um comando falado.
+    private var wake: WakeEngine? = null
+    private var googleActive = true
+
     private var job: Job? = null
     private var pendingAnswer: CompletableDeferred<Boolean>? = null
     private var followUpUntil = 0L
@@ -34,12 +40,17 @@ class JarvisController(context: Context) {
         UiState.status = ""
         UiState.mode = Mode.IDLE
         speech.start()
+        googleActive = true
+        if (prefs.offlineWake) startWake()
     }
 
     fun shutdown() {
         running = false
         stopAll()
         speech.stop()
+        wake?.release()
+        wake = null
+        googleActive = true
         UiState.mode = Mode.OFF
     }
 
@@ -52,16 +63,19 @@ class JarvisController(context: Context) {
     fun listenNow() {
         followUpUntil = System.currentTimeMillis() + 10_000
         UiState.mode = Mode.LISTENING
+        useGoogle(true)
         // Volta ao repouso quando a janela de conversa expira em silêncio.
         scope.launch {
             delay(10_100)
             if (UiState.mode == Mode.LISTENING && pendingAnswer == null && System.currentTimeMillis() >= followUpUntil) {
                 UiState.mode = Mode.IDLE
+                useGoogle(false)
             }
         }
     }
 
     fun stopAll() {
+        useGoogle(false)
         pendingAnswer?.complete(false)
         job?.cancel()
         speaker.stop()
@@ -83,7 +97,7 @@ class JarvisController(context: Context) {
     private fun interrupt() {
         // Durante uma confirmação, "pare" cancela a ação.
         if (pendingAnswer?.isActive == true) answerPending(false) else stopAll()
-        speech.restart()
+        restartListening()
     }
 
     private fun onHeard(alternatives: List<String>) {
@@ -120,6 +134,7 @@ class JarvisController(context: Context) {
 
     private fun handle(command: String) {
         followUpUntil = 0
+        useGoogle(false)
         UiState.heard = command
         UiState.reply = ""
         UiState.mode = Mode.THINKING
@@ -150,7 +165,7 @@ class JarvisController(context: Context) {
         speaker.speak(text)
         speakingText = ""
         // Descarta o que o microfone captou da própria fala.
-        speech.restart()
+        restartListening()
         delay(250)
         UiState.mode = Mode.IDLE
     }
@@ -168,6 +183,65 @@ class JarvisController(context: Context) {
             pendingAnswer = null
             UiState.pending = null
             if (currentCoroutineContext().isActive) UiState.mode = Mode.THINKING
+        }
+    }
+
+    /** Com a escuta offline ativa, o Google só entra para ouvir o comando; o resto fica com o Vosk. */
+    private fun useGoogle(on: Boolean) {
+        val w = wake ?: return
+        if (on == googleActive) return
+        googleActive = on
+        if (on) {
+            w.pause()
+            speech.start()
+        } else {
+            speech.stop()
+            // Dá um instante para o microfone ser liberado antes de o Vosk assumir.
+            scope.launch {
+                delay(300)
+                if (!googleActive && running) w.resume()
+            }
+        }
+    }
+
+    private fun restartListening() {
+        if (wake == null || googleActive) speech.restart() else wake?.flush()
+    }
+
+    fun setOfflineWake(on: Boolean) {
+        prefs.offlineWake = on
+        if (!running) return
+        if (on) startWake() else {
+            wake?.release()
+            wake = null
+            googleActive = true
+            speech.start()
+        }
+    }
+
+    private fun startWake() {
+        if (wake != null) return
+        scope.launch {
+            if (!ModelManager.installed(app)) {
+                UiState.status = "Baixando o modelo de voz offline..."
+                if (!ModelManager.download(app) { UiState.status = it }) {
+                    prefs.offlineWake = false
+                    UiState.status = "Não consegui baixar o modelo. Segue o reconhecimento do Google."
+                    return@launch
+                }
+            }
+            val engine = WakeEngine(app, ::onHeard, ::onPartial) { UiState.status = it }
+            engine.load(ModelManager.dir(app)) { ok ->
+                if (!ok || !running) {
+                    if (!ok) { prefs.offlineWake = false; UiState.status = "Falha ao carregar o modelo offline." }
+                    engine.release()
+                    return@load
+                }
+                wake = engine
+                googleActive = true
+                UiState.status = ""
+                useGoogle(false)
+            }
         }
     }
 
